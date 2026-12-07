@@ -7,8 +7,6 @@ services:
       - uptime-kuma:/app/data
     networks:
       - cloudflared
-    extra_hosts:
-      - "code.msws.xyz:10.0.0.101"
 
 networks:
   cloudflared:

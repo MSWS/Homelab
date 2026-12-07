@@ -1,6 +1,7 @@
 services:
   alloy:
     image: grafana/alloy:latest
+    restart: unless-stopped
     volumes:
       - ./alloy-local-config.yaml:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock

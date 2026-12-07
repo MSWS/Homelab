@@ -142,7 +142,7 @@ chat.local.msws.xyz {
 }
 
 ai.local.msws.xyz {
-    reverse_proxy llama-cpp:8080 {
+    reverse_proxy llama-cpp:8000 {
         flush_interval -1
         transport http {
             read_timeout 0

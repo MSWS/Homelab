@@ -1,8 +1,6 @@
 services:
   llama-cpp:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
     container_name: llama-cpp
     restart: unless-stopped
     volumes:
@@ -12,24 +10,21 @@ services:
       - /dev/kfd
       - /dev/dri
     group_add:
-      - 105
-      - 44
+      - "44"
+      - "105"
     security_opt:
       - seccomp:unconfined
-    environment:
-      DS4_METAL_DISABLE_BATCH_HC_NORM_FUSION: "1"
+    cap_add:
+    - SYS_PTRACE
     ipc: host
     command: >
       ds4-server
       -m /models/Qwen3.8-Flash-Next-Q4.gguf
-      --vision /models/mmproj-Qwen3.8-Flash-Next-Q8_0.gguf
-      --mtp
+      --host 0.0.0.0
+      --ctx 128000
+      --prefill-chunk 2048
       --kv-disk-dir /kv
       --kv-disk-space-mb 32768
-      --backend rocm
-      --host 0.0.0.0
-      --port 8080
-      -c 131072
     networks:
       - local
 
