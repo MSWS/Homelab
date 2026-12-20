@@ -36,19 +36,20 @@
       metadata_url https://id.msws.xyz/.well-known/openid-configuration
     }
 
-    authentication portal codeserver_portal {
+    authentication portal sso_portal {
       crypto default token lifetime 86400
       crypto key sign-verify {env.AUTH_JWT_SECRET}
+      cookie domain msws.xyz
       enable identity provider pocketid
-      trust login redirect uri domain suffix code.msws.xyz path prefix /
+      trust login redirect uri domain suffix msws.xyz path prefix /
       transform user {
         match realm pocketid
         action add role user
       }
     }
 
-    authorization policy codeserver_policy {
-      set auth url /auth/oauth2/pocketid
+    authorization policy sso_policy {
+      set auth url https://auth.msws.xyz/auth/oauth2/pocketid
       crypto key verify {env.AUTH_JWT_SECRET}
       allow roles user
       inject header "Remote-User" from email
@@ -76,6 +77,25 @@
     output stdout
     format console
   }
+}
+
+http://auth.msws.xyz {
+  authenticate with sso_portal
+}
+
+http://status.msws.xyz {
+	@root path /
+	redir @root /status/homelab 302
+
+  @status path /status/* /assets/* /upload/* /api/status-page/* /socket.io/*
+	handle @status {
+		reverse_proxy uptime-kuma:3001
+	}
+
+	handle {
+    authorize with sso_policy
+		reverse_proxy uptime-kuma:3001
+	}
 }
 
 registry.msws.xyz {
@@ -117,14 +137,8 @@ yt.local.msws.xyz, yt.msws.xyz {
 }
 
 code.msws.xyz, *.code.msws.xyz {
-  handle /auth* {
-    authenticate with codeserver_portal
-  }
-
-  handle {
-    authorize with codeserver_policy
-    reverse_proxy code-server:8443
-  }
+  authorize with sso_policy
+  reverse_proxy code-server:8443
 }
 
 wiki.local.msws.xyz {

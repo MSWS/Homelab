@@ -16,12 +16,14 @@ services:
       - seccomp:unconfined
     cap_add:
     - SYS_PTRACE
+    environment:
+      DS4_QWEN4_YARN_FACTOR: 2
     ipc: host
     command: >
       ds4-server
       -m /models/Qwen3.8-Flash-Next-Q4.gguf
       --host 0.0.0.0
-      --ctx 128000
+      --ctx 1000000
       --prefill-chunk 2048
       --kv-disk-dir /kv
       --kv-disk-space-mb 32768

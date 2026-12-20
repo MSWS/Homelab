@@ -163,6 +163,7 @@ def main():
             start_fields = [
                 ("Destination", destination, True),
                 ("Total Files", str(total_files), True),
+                ("Host", "Framework", True),
             ]
             start_payload = {
                 "username": USERNAME,
@@ -338,4 +339,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
